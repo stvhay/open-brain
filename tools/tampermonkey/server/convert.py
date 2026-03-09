@@ -104,7 +104,14 @@ def convert_conversation(data: dict) -> str:
     if agent_type:
         frontmatter_lines.append(f"agent_type: {agent_type}")
     if subagents:
-        frontmatter_lines.append(f"subagents: [{', '.join(subagents)}]")
+        # subagents may be a list of dicts (from ingest) or strings
+        sub_ids = []
+        for s in subagents:
+            if isinstance(s, dict):
+                sub_ids.append(s.get("uuid", str(s)))
+            else:
+                sub_ids.append(str(s))
+        frontmatter_lines.append(f"subagents: [{', '.join(sub_ids)}]")
     frontmatter_lines.append("---")
 
     parts = ["\n".join(frontmatter_lines), "", f"# {name}", ""]
